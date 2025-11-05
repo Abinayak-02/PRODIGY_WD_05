@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(to right, hwb(130 39% 59%), hwb(130 39% 59%));
+        }
+
+        .container {
+            text-align: center;
+            background-color: rgb(32, 179, 174);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        h1 {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        input, button {
+            padding: 10px;
+            margin: 10px 0;
+            width: 80%;
+            border: 1px solid #64777b;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #fdffb6;
+        }
+
+        button {
+            background-color: hwb(230 6% 29% / 0.277);
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #FF8DAA;
+        }
+
+        #weather-info {
+            margin-top: 20px;
+            display: none;
+        }
+
+        #weather-info img {
+            width: 80px;
+            height: 80px;
+        }
+
+        #temperature {
+            font-size: 32px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        #description {
+            font-size: 18px;
+            margin-top: 5px;
+        }
+
+        #error-message {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Weather App</h1>
+        <input type="text" id="city-input" placeholder="Enter city name" />
+        <button onclick="getWeather()">Get Weather</button>
+
+        <div id="weather-info">
+            <h2 id="city-name"></h2>
+            <img id="weather-icon" src="" alt="Weather Icon">
+            <p id="temperature"></p>
+            <p id="description"></p>
+            <p id="wind-speed"></p>
+        </div>
+        <p id="error-message"></p>
+    </div>
+
+    <script>
+        const apiKey = 'f00c38e0279b7bc85480c3fe775d518c'; // Your OpenWeatherMap API key
+
+        function getWeather() {
+            const cityName = document.getElementById('city-input').value;
+            const url = `https://api.openweathermap.org/data/2.5/weather?q=${cityName}&appid=${apiKey}&units=metric`;
+
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.cod === '404') {
+                        document.getElementById('error-message').textContent = 'City not found.';
+                        document.getElementById('weather-info').style.display = 'none';
+                    } else {
+                        document.getElementById('error-message').textContent = '';
+                        document.getElementById('city-name').textContent = `${data.name}, ${data.sys.country}`;
+                        document.getElementById('temperature').textContent = `${data.main.temp}°C`;
+                        document.getElementById('description').textContent = data.weather[0].description;
+                        document.getElementById('wind-speed').textContent = `Wind Speed: ${data.wind.speed} m/s`;
+                        document.getElementById('weather-icon').src = `https://openweathermap.org/img/wn/${data.weather[0].icon}.png`;
+
+                        document.getElementById('weather-info').style.display = 'block';
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('error-message').textContent = 'Failed to fetch weather data.';
+                    document.getElementById('weather-info').style.display = 'none';
+                });
+        }
+    </script>
+</body>
+</html>
